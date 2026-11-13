@@ -67,7 +67,7 @@ Enforced, each with a fixture:
 - **Manifest policy**: `[lints] workspace = true`, package fields inherited from the workspace, the package named after where it lives, external versions only from the workspace.
 - **Source rules** (syn): aggregate shape, `restore` only in infrastructure, no `extern crate std` in a `no_std` crate, no inline test modules, no crate-wide `#![allow]`.
 - **Lints** (`Cargo.toml`, `clippy.toml`): clippy `all` and `pedantic` at deny, plus picked restriction lints: no `unwrap`/`expect`/`panic`/`todo`/indexing outside tests, no `println!`, no `mod.rs`, no wildcard arm on an enum, no `#[allow]`, no `unsafe`, functions under 80 lines, no lock guard across an `.await`, and the bans listed under Hard rules.
-- **Supply chain** (`deny.toml`, in `verify --full`): permissive licenses only, advisories, crates.io only, and banned crates (`anyhow` outside the tool, `async-trait`, `openssl`, deprecated YAML crates).
+- **Supply chain** (`deny.toml`, in `verify --full`): permissive licenses only, advisories, crates.io only, and banned crates (`anyhow` outside the tool, `async-trait`, `lazy_static`, `openssl`, deprecated YAML crates).
 - **Tests**: nextest fails a test after two minutes and fails one that leaks a child process.
 
 ## Agent guard
@@ -97,3 +97,4 @@ Grow this by correction: when any tool gets something wrong, add the line.
 - **`doc_markdown` wants backticks** around identifiers in doc comments, such as `no_std` or `CreateNote`.
 - **Cargo treats a `members` glob that matches nothing as a literal path** and fails to load the workspace.
 - **On Windows, a tool installed mid-session is not on the shell's PATH.** In PowerShell, reload it: `$env:Path = [Environment]::GetEnvironmentVariable('Path','User') + ';' + [Environment]::GetEnvironmentVariable('Path','Machine')`. In Git Bash use `/c/Users/...` paths, not `$USERPROFILE`.
+- **`XTASK_ALLOW_PROTECTED=1` must reach the process that starts Claude Code.** In VS Code, close every window first: `code` run while VS Code is open hands the folder to the running instance, and the variable never arrives. Check it in the session (`$env:XTASK_ALLOW_PROTECTED` prints `1`) before relying on it.
