@@ -86,14 +86,20 @@ This base targets backend services, and a few rules exist only for that. Each ca
 
 ## Agent guard
 
-In Claude Code, `.claude/settings.json` runs `cargo xtask hook` before every edit and shell command and refuses, with a reason you can act on:
+In Claude Code, `.claude/settings.json` runs `cargo xtask hook` before every edit and shell command.
 
-- changing a committed rule file (the root configs, `.github/`, `.claude/settings.json`, `xtask/src/gates`, `fixtures/`, `LICENSE`). New files are always allowed, so adding a fixture or a gate is fine; protection starts once a file is committed.
+It asks the user, in Claude Code's permission prompt, before:
+
+- changing a committed rule file (the root configs, `.github/`, `.claude/settings.json`, `xtask/src/gates`, `fixtures/`, `LICENSE`), by an edit or through the shell. New files are always allowed, so adding a fixture or a gate is fine; protection starts once a file is committed.
+
+It refuses outright, with a reason you can act on:
+
 - skipping the git hooks: `--no-verify`, `git commit -n`, `LEFTHOOK=0`, `core.hooksPath`, `lefthook uninstall`.
-- writing, moving, or deleting a protected path through the shell.
 - commands that never return or move too much at once: `cargo test` (use nextest), `cargo run` of an `-api` or `-worker` binary in the foreground, `cargo watch`, a bare `cargo update`, `docker compose up` without `-d`, following logs, `tail -f`, `Get-Content -Wait`.
 
-When you are blocked, fix the cause; do not look for another way to make the same change. If the rule really should change, ask the user: they approve by starting the session with `XTASK_ALLOW_PROTECTED=1`, which lifts only the protected-file block. The guard is a guard rail, not a security boundary: `CODEOWNERS`, the git hooks, and CI are the boundary, and other agents do not run these hooks (ADR-0005).
+The prompt is used only in the permission modes where Claude Code documents that it reaches the user (default, plan, auto). In `acceptEdits`, `bypassPermissions`, and `dontAsk` a protected change is refused instead; there, or for a session of many rule changes, the user starts the session with `XTASK_ALLOW_PROTECTED=1`, which lifts only the protected-file rule (ADR-0012).
+
+When you are refused, fix the cause; do not look for another way to make the same change. Change a rule only when the user asked for it. The guard is a guard rail, not a security boundary: `CODEOWNERS`, the git hooks, and CI are the boundary, and other agents do not run these hooks (ADR-0005).
 
 ## Conventions not enforced by a tool
 

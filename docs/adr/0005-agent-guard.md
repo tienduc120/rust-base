@@ -1,6 +1,6 @@
 # 0005 - Agent guard
 
-- **Status**: accepted
+- **Status**: accepted; decision 4 superseded by 0012
 - **Date**: 2026-11-12
 
 ## Context
