@@ -17,6 +17,7 @@ env:
 
 jobs:
   verify:
+    # server-only: a desktop app adds a windows-latest job (AGENTS.md, "Server-only rules").
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
