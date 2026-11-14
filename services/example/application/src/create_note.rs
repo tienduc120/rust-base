@@ -26,6 +26,7 @@ pub enum CreateNoteError {
     Storage(#[source] SaveError),
 }
 
+#[derive(Debug)]
 pub struct CreateNote<R, C> {
     repo: R,
     clock: C,

@@ -38,6 +38,10 @@ deny = [
   { crate = "serde_yml", reason = "unsound and unmaintained (RUSTSEC-2025-0068)" },
   { crate = "openssl", reason = "use rustls; OpenSSL needs a system library on every machine" },
   { crate = "openssl-sys", reason = "use rustls; OpenSSL needs a system library on every machine" },
+  # No code runs before main (Google Rust Style Guide).
+  { crate = "ctor", reason = "no code runs before main: initialise in the composition root" },
+  { crate = "inventory", reason = "no code runs before main: register explicitly in the composition root" },
+  { crate = "linkme", reason = "no code runs before main: register explicitly in the composition root" },
 ]
 
 [sources]

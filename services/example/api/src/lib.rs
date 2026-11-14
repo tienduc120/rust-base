@@ -35,6 +35,7 @@ impl Config {
     }
 }
 
+#[derive(Debug)]
 pub struct Service {
     api: Server,
 }

@@ -1,6 +1,6 @@
 //! Hand-written fakes of this crate's ports, for this service's tests (feature `test-support`).
 
-use std::future::{Future, ready};
+use std::future::ready;
 use std::sync::{Mutex, PoisonError};
 
 use example_domain::Note;

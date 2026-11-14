@@ -73,7 +73,7 @@ pub(crate) fn run(built_root: &Path, event: &str) -> ExitCode {
         Verdict::Ask(reason) if writeln!(io::stdout(), "{}", ask_json(&reason)).is_ok() => ExitCode::SUCCESS,
         Verdict::Ask(reason) | Verdict::Block(reason) => {
             // The reason is what the agent reads; if stderr is gone there is no one to tell.
-            writeln!(io::stderr(), "{reason}").ok();
+            writeln!(io::stderr(), "{reason}").unwrap_or_default();
             ExitCode::from(BLOCK)
         }
     }

@@ -73,7 +73,8 @@ fn main() -> ExitCode {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::FAILURE,
         Err(e) => {
-            writeln!(io::stderr(), "xtask: {e:#}").ok();
+            // If stderr is gone there is no one left to tell; the exit code still says it failed.
+            writeln!(io::stderr(), "xtask: {e:#}").unwrap_or_default();
             ExitCode::FAILURE
         }
     }

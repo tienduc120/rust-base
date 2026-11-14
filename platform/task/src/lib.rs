@@ -4,7 +4,6 @@
 
 use std::any::Any;
 use std::collections::HashMap;
-use std::future::Future;
 use std::time::Duration;
 
 use tokio::task::{Id, JoinError, JoinSet};
@@ -28,6 +27,7 @@ pub enum TaskError {
 #[error("{} task(s) failed: {}", .0.len(), .0.iter().map(ToString::to_string).collect::<Vec<_>>().join("; "))]
 pub struct TaskErrors(pub Vec<TaskError>);
 
+#[derive(Debug)]
 pub struct Tasks {
     token: CancellationToken,
     grace: Duration,

@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::future::{Future, ready};
+use std::future::ready;
 use std::sync::{Mutex, PoisonError};
 
 use example_application::{NoteRepository, SaveError};

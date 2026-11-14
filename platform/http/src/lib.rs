@@ -41,6 +41,7 @@ pub enum ServerError {
     Drain(Duration),
 }
 
+#[derive(Debug)]
 pub struct Server {
     listener: TcpListener,
     router: Router,

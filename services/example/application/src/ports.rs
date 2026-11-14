@@ -1,5 +1,4 @@
 use std::error::Error;
-use std::future::Future;
 
 use example_domain::Note;
 
