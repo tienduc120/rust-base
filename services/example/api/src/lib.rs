@@ -1,4 +1,7 @@
 //! The composition root: the one place that knows which adapter backs each port, and runs the servers.
+//!
+//! server-only: a desktop app has a desktop root instead, which opens the window and runs the message loop
+//! (AGENTS.md, "Server-only rules").
 
 use std::io;
 use std::net::SocketAddr;

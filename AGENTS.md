@@ -70,6 +70,20 @@ Enforced, each with a fixture:
 - **Supply chain** (`deny.toml`, in `verify --full`): permissive licenses only, advisories, crates.io only, and banned crates (`anyhow` outside the tool, `async-trait`, `lazy_static`, `openssl`, deprecated YAML crates).
 - **Tests**: nextest fails a test after two minutes and fails one that leaks a child process.
 
+## Server-only rules
+
+This base targets backend services, and a few rules exist only for that. Each carries a `server-only` comment where it lives. When the project is a desktop app (Windows or otherwise), replace exactly these, with an ADR, and keep every other rule:
+
+| Rule | Where | For a desktop app |
+| --- | --- | --- |
+| `platform-http` and the `axum::serve` ban | `platform/http`, `clippy.toml` | delete both: there is no server |
+| The `api` kind, an HTTP composition root | `architecture.toml`, `services/example/api` | a desktop root kind instead: it opens the window and runs the message loop, with `#![windows_subsystem = "windows"]` in `main.rs` |
+| Web crates denied in infrastructure | `architecture.toml` (`axum`, `tower-http`, `hyper`) | drop the line |
+| `interfaces` maps outcomes to HTTP status | `services/example/interfaces` | map them to UI state and messages; keep the exhaustive `match` |
+| `unsafe_code = "forbid"` everywhere | `Cargo.toml` | Win32 and COM calls are `unsafe`: allow it in one `platform-windows` crate only, with every block documented (`undocumented_unsafe_blocks`) |
+| `platform-task` on tokio, and the spawn bans | `platform/task`, `clippy.toml` | keep them for background work; the UI toolkit's own event loop runs on the main thread, started from the desktop root |
+| CI on Linux only | `.github/workflows/ci.yml` | add a `windows-latest` job |
+
 ## Agent guard
 
 In Claude Code, `.claude/settings.json` runs `cargo xtask hook` before every edit and shell command and refuses, with a reason you can act on:

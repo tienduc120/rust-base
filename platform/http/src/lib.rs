@@ -1,5 +1,7 @@
 //! The one way a service serves HTTP (ADR-0009). [`Limits`] has no default: every limit is chosen, and zero is refused
 //! because it would mean none.
+//!
+//! server-only: a desktop app deletes this crate and the `axum::serve` ban (AGENTS.md, "Server-only rules").
 
 use std::io;
 use std::net::SocketAddr;
