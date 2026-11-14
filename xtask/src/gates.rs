@@ -3,6 +3,7 @@
 pub(crate) mod arch;
 pub(crate) mod commitmsg;
 pub(crate) mod guard;
+pub(crate) mod hygiene;
 pub(crate) mod manifest;
 pub(crate) mod rules;
 pub(crate) mod source;
@@ -29,7 +30,8 @@ impl fmt::Display for Finding {
     }
 }
 
-/// Runs xtask's own gates (layer rules, manifest policy, source rules) over the workspace at `root`.
+/// Runs xtask's own gates (layer rules, manifest policy, source rules, and the rules from published guides) over the
+/// workspace at `root`.
 pub(crate) fn findings(root: &Path) -> Result<Vec<Finding>> {
     let config: arch::Config =
         toml::from_str(&fs::read_to_string(root.join("architecture.toml")).context("read architecture.toml")?)
@@ -38,13 +40,20 @@ pub(crate) fn findings(root: &Path) -> Result<Vec<Finding>> {
     let mut found = arch::check(&config, &crates);
     for c in &crates {
         let dir = root.join(&c.rel);
-        let manifest_path = dir.join("Cargo.toml");
-        let manifest: toml::Table = toml::from_str(&fs::read_to_string(&manifest_path)?)
-            .with_context(|| format!("parse {}", manifest_path.display()))?;
+        let manifest = read_manifest(&dir.join("Cargo.toml"))?;
         found.extend(manifest::check(c, &manifest));
-        found.extend(source::check(c, &rust_files(root, &dir)?));
+        found.extend(hygiene::check_manifest(c, &manifest));
+        let files = rust_files(root, &dir)?;
+        found.extend(source::check(c, &files));
+        found.extend(hygiene::check_crate(c, &files));
     }
+    found.extend(hygiene::check_root(&read_manifest(&root.join("Cargo.toml"))?));
+    found.extend(hygiene::check_environment(hygiene::process_env));
     Ok(found)
+}
+
+fn read_manifest(path: &Path) -> Result<toml::Table> {
+    toml::from_str(&fs::read_to_string(path)?).with_context(|| format!("parse {}", path.display()))
 }
 
 /// Every `.rs` file of a crate as (path relative to `root`, source).

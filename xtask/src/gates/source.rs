@@ -207,7 +207,7 @@ fn fn_name(item: &ImplItem) -> Option<String> {
     }
 }
 
-fn is_cfg_test(attrs: &[Attribute]) -> bool {
+pub(super) fn is_cfg_test(attrs: &[Attribute]) -> bool {
     attrs
         .iter()
         .any(|a| a.path().is_ident("cfg") && a.meta.require_list().is_ok_and(|l| l.tokens.to_string() == "test"))
