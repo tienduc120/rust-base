@@ -22,6 +22,7 @@ Failure is a returned `Result`, and each layer owns the errors it raises. `servi
 2. Absence is the use case's call: a repository lookup answers `Option<T>`, and the use case decides whether `None` is an outcome.
 3. Only `interfaces` picks a status, with an exhaustive `match` and no wildcard arm: invalid input 400, unauthenticated 401, forbidden 403, absent 404, a taken id or a state conflict 409, anything internal 500 with the body `internal error` and the cause in the log.
 4. Name an error enum after the operation (`CreateNoteError`) and a variant after the condition (`AlreadyExists`).
+5. A state the code makes impossible is not an outcome, so it gets no error variant. When `expect` is the honest statement, put `#[expect(clippy::expect_used, reason = "<why it cannot happen>")]` on that one item and tell the user: it is debt, and the reason is what a reviewer checks (Microsoft M-PANIC-ON-BUG; Google).
 
 ## Adding an outcome
 

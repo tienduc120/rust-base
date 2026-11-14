@@ -55,3 +55,12 @@ This base stands on public work. Material that is copied or adapted is listed in
 | [Microsoft Pragmatic Rust Guidelines](https://microsoft.github.io/rust-guidelines/)                                       | lint posture, `#[expect]` over `#[allow]`, errors per layer, Rust-shaped code from agents                         |
 | [How To Code It: hexagonal architecture in Rust](https://www.howtocodeit.com/articles/master-hexagonal-architecture-rust) | ports as traits with explicit `Send` futures, generics over `dyn`                                                 |
 | [AGENTS.md](https://agents.md)                                                                                            | the shared agent instruction format                                                                                   |
+| [Google Rust Style Guide](https://google.github.io/styleguide/rustguide.html) | no `catch_unwind`, no code before `main`, lowercase hex literals |
+| [Chromium Rust documents](https://chromium.googlesource.com/chromium/src/+/main/docs/rust/) | unsafe kept to one opted-in crate, each block justified |
+| [Android lint configuration](https://android.googlesource.com/platform/build/soong/+/HEAD/rust/config/lints.go) | `undocumented_unsafe_blocks` and `unsafe_op_in_unsafe_fn` at deny; overflow checks on |
+| [Fuchsia Rust API rubric](https://fuchsia.dev/fuchsia-src/development/api/rust) | `Debug` on every public type; unsafe operations in their own blocks |
+| [Linux kernel Rust coding guidelines](https://docs.kernel.org/rust/coding-guidelines.html) | `SAFETY:` comments, named cast targets, the unsafe lint set |
+| [ANSSI Secure Rust Guidelines](https://anssi-fr.github.io/rust-guide/) | no assert in production, no deliberate leaks, overflow checks never off, no build flags from the environment |
+| [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/) and [Rust Style Guide](https://doc.rust-lang.org/style-guide/) | lowercase error messages, acronyms as one word, no `#[path]` |
+| [Rust Foundation safety-critical coding guidelines](https://coding-guidelines.arewesafetycriticalyet.org/) (draft) | no `as _` casts |
+| [Canonical Rust best practices](https://canonical.github.io/rust-best-practices/) | lowercase hex literals, unsafe discipline |

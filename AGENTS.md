@@ -66,8 +66,9 @@ Enforced, each with a fixture:
 - **Layer rules** (`cargo xtask verify`, `architecture.toml`): the table above, `#![no_std]` in the domain, and every crate under `services/<svc>/<layer>`, `platform/<name>`, or `xtask`.
 - **Manifest policy**: `[lints] workspace = true`, package fields inherited from the workspace, the package named after where it lives, external versions only from the workspace.
 - **Source rules** (syn): aggregate shape, `restore` only in infrastructure, no `extern crate std` in a `no_std` crate, no inline test modules, no crate-wide `#![allow]`.
-- **Lints** (`Cargo.toml`, `clippy.toml`): clippy `all` and `pedantic` at deny, plus picked restriction lints: no `unwrap`/`expect`/`panic`/`todo`/indexing outside tests, no `println!`, no `mod.rs`, no wildcard arm on an enum, no `#[allow]`, no `unsafe`, functions under 80 lines, no lock guard across an `.await`, and the bans listed under Hard rules.
-- **Supply chain** (`deny.toml`, in `verify --full`): permissive licenses only, advisories, crates.io only, and banned crates (`anyhow` outside the tool, `async-trait`, `lazy_static`, `openssl`, deprecated YAML crates).
+- **Rules from published guides** (`cargo xtask verify`, ADR-0013): no `assert!` outside tests (`debug_assert!` is fine); domain values with private fields and fallible construction (no `pub` field, `Deref`, or `From<primitive>`); no mutable statics in services; no direct file, network, process, or environment access in the application layer; no `#[path]`; error messages lowercase with no trailing period; log values as fields, not inside the message; no glob re-exports; overflow checks on in release and never turned off; no build flags from the environment (`RUSTFLAGS`, `RUSTC_WRAPPER`).
+- **Lints** (`Cargo.toml`, `clippy.toml`): clippy `all` and `pedantic` at deny, plus picked restriction lints: no `unwrap`/`expect`/`panic`/`todo`/indexing outside tests, no `println!`, no `mod.rs`, no wildcard arm on an enum, no `#[allow]`, no `unsafe`, functions under 80 lines, no lock guard across an `.await`, every public type implements `Debug`, no `.ok();` that drops an error, no `catch_unwind`, no `Box::leak` or `ManuallyDrop`, no `as _`, public items linted like private ones, and the bans listed under Hard rules.
+- **Supply chain** (`deny.toml`, in `verify --full`): permissive licenses only, advisories, crates.io only, and banned crates (`anyhow` outside the tool, `async-trait`, `lazy_static`, `openssl`, deprecated YAML crates, and `ctor`/`inventory`/`linkme`, since no code runs before `main`).
 - **Tests**: nextest fails a test after two minutes and fails one that leaks a child process.
 
 ## Server-only rules
@@ -111,6 +112,8 @@ When you are refused, fix the cause; do not look for another way to make the sam
 Grow this by correction: when any tool gets something wrong, add the line.
 
 - **The guard judges paths from the session's directory.** `cd elsewhere && rm Cargo.toml` is judged as if `Cargo.toml` were the repository's, which blocks more, never less. Shell writes to a protected path are refused even before it is committed; write a gate you are still building with the edit tools.
+- **Every public type must implement `Debug`** (`missing_debug_implementations`). A type that holds a secret writes its `Debug` by hand and leaves the secret out.
+- **clippy never flags `pub use x::*`**, whatever its settings; the `glob-reexport` gate does.
 - **clippy reports the resolved path of a banned call** (`tokio::task::spawn`, not `tokio::spawn`). A fixture's expected text must name the resolved path.
 - **An `async fn` impl with nothing to await is refused** (`unused_async_trait_impl`). Return `std::future::ready(..)` from a plain `fn` instead.
 - **A test in one layer cannot name another layer's types it may not depend on.** Use the fakes from that layer's `testing` module (`features = ["test-support"]` on the dev-dependency).

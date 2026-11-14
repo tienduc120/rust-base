@@ -16,5 +16,6 @@ One file per decision, numbered, never edited after acceptance (supersede it wit
 | [0010](0010-the-service-generator-copies-the-witness.md) | The service generator copies the witness | accepted |
 | [0011](0011-errors-are-values-owned-by-the-layer-that-raises-them.md) | Errors are values owned by the layer that raises them | accepted |
 | [0012](0012-protected-changes-are-approved-in-the-permission-prompt.md) | Protected changes are approved in the permission prompt | accepted |
+| [0013](0013-rules-from-published-rust-guides.md) | Rules from published Rust guides | accepted |
 
 Needs an ADR first: a new external dependency, a hosted service, the toolchain pin or a pinned tool moving, a change to a published contract, or a gate added, loosened, or removed.

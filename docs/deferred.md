@@ -12,5 +12,9 @@ Left out on purpose until a real project needs it. Each entry says what triggers
 | Worker template | The first service with no API | `new-service --kind worker`; a witness that passes every gate |
 | ADR and Markdown checks | The ADR index or the Markdown drifts | `cargo xtask` checks ADR numbering, sections, and the index, and one paragraph per line in Markdown |
 | Connection limits | The first service exposed to clients you do not control | `platform-http` serves through hyper-util with a bound on idle keep-alive connections and on the time to stream a response body, each with a test; today only the handler time, the request body, the header read (hyper's 30 seconds), and the shutdown drain are bounded |
+| Narrower lines | The owner wants rustfmt's 100-character default (Google, rust-lang) | An ADR, `max_width = 100` in `rustfmt.toml`, and one formatting commit |
+| Dependency audits | A project ships to customers or takes outside dependencies often | `cargo vet` in `verify --full`, importing published audits (Mozilla, Google), pinned in `doctor` (Mozilla, ANSSI) |
+| Feature combinations | A crate grows optional features | `cargo hack check --each-feature` in `verify --full`, pinned in `doctor` (rust-lang C-FEATURE, Microsoft) |
+| Shipped binaries | A project releases a binary to users | A release job that builds with `cargo auditable`, scans with `cargo audit bin`, and signs and verifies the executable (ANSSI) |
 | Public API boundary | A use case returns a domain type to `interfaces` | A check that an application crate's public API exposes no domain type (cargo-check-external-types or a source rule) |
 | Toolchain 1.100 | Rust 1.100 reaches the stable channel | `rust-toolchain.toml`, `rust-version`, and `doctor` move together; `[lints.cargo] unused_dependencies` replaces cargo-shear if it proves equal |
