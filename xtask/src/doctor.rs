@@ -22,35 +22,35 @@ const TOOLS: [Tool<'static>; 5] = [
         name: "cargo-nextest",
         program: "cargo",
         args: &["nextest", "--version"],
-        version: "0.9.151",
-        install: "cargo binstall cargo-nextest@0.9.151",
+        version: "0.9.155",
+        install: "cargo binstall cargo-nextest@0.9.155",
     },
     Tool {
         name: "cargo-deny",
         program: "cargo",
         args: &["deny", "--version"],
-        version: "0.20.2",
-        install: "cargo binstall cargo-deny@0.20.2",
+        version: "0.22.3",
+        install: "cargo binstall cargo-deny@0.22.3",
     },
     Tool {
         name: "cargo-shear",
         program: "cargo",
         args: &["shear", "--version"],
-        version: "1.14.0",
-        install: "cargo binstall cargo-shear@1.14.0",
+        version: "1.14.1",
+        install: "cargo binstall cargo-shear@1.14.1",
     },
     Tool {
         name: "typos",
         program: "typos",
         args: &["--version"],
-        version: "1.52.2",
-        install: "cargo binstall typos-cli@1.52.2",
+        version: "1.54.0",
+        install: "cargo binstall typos-cli@1.54.0",
     },
     Tool {
         name: "lefthook",
         program: "lefthook",
         args: &["version"],
-        version: "2.2.2",
+        version: "2.3.3",
         install: "winget install evilmartians.lefthook (Windows) or brew install lefthook",
     },
 ];
@@ -93,15 +93,13 @@ pub(crate) fn run(root: &Path, out: &mut impl Write) -> Result<bool> {
 
 fn check(tool: &Tool<'_>, out: &mut impl Write) -> Result<bool> {
     let found = Command::new(tool.program).args(tool.args).current_dir(".").output();
-    let text = found
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
-        .unwrap_or_default();
+    let text = found.map_or_default(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned());
     if text.contains(tool.version) {
         writeln!(out, "ok       {} {}", tool.name, tool.version)?;
         return Ok(true);
     }
     let state = if text.is_empty() { "MISSING " } else { "WRONG   " };
-    let seen = text.lines().next().map(|l| format!(" (found {l})")).unwrap_or_default();
+    let seen = text.lines().next().map_or_default(|l| format!(" (found {l})"));
     writeln!(out, "{state} {} {}{seen}: {}", tool.name, tool.version, tool.install)?;
     Ok(false)
 }

@@ -9,7 +9,7 @@ exclude = ["fixtures"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.99"
+rust-version = "1.101"
 license = "MIT"
 publish = false
 
@@ -21,26 +21,26 @@ platform-task = { path = "platform/task" }
 
 # Runtime
 axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
-jiff = { version = "0.2.43", default-features = false }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
-thiserror = { version = "2.0.21", default-features = false }
-tokio = { version = "1.54.1", default-features = false }
+jiff = { version = "1.2.0", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.158"
+thiserror = { version = "2.0.30", default-features = false }
+tokio = { version = "1.55.1", default-features = false }
 tokio-util = { version = "0.7.20", default-features = false }
 tower = { version = "0.5.3", default-features = false }
 tower-http = { version = "0.7.1", default-features = false }
-tracing = { version = "0.1.44", default-features = false, features = ["std", "attributes"] }
-tracing-subscriber = { version = "0.3.23", default-features = false, features = ["std", "fmt", "json", "env-filter"] }
+tracing = { version = "0.1.45", default-features = false, features = ["std", "attributes"] }
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["std", "fmt", "json", "env-filter"] }
 
 # Tooling (xtask only)
-anyhow = "1.0.104"
+anyhow = "1.0.106"
 cargo_metadata = "0.23.1"
-clap = { version = "4.6.7", features = ["derive"] }
-proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
-syn = { version = "2.0.119", features = ["full", "visit", "extra-traits"] }
-toml = "1.2.1"
-toml_edit = "0.25.19"
-walkdir = "2.5.0"
+clap = { version = "4.6.10", features = ["derive"] }
+proc-macro2 = { version = "1.0.113", features = ["span-locations"] }
+syn = { version = "3.0.15", features = ["full", "visit", "extra-traits"] }
+toml = "1.2.3"
+toml_edit = "0.25.22"
+walkdir = "3.1.1"
 
 # Tests
 http-body-util = "0.1.3"

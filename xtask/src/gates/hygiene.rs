@@ -176,7 +176,7 @@ impl<'ast> Visit<'ast> for Hygiene {
     }
 
     fn visit_macro(&mut self, i: &'ast syn::Macro) {
-        let name = i.path.segments.last().map(|s| s.ident.to_string()).unwrap_or_default();
+        let name = i.path.segments.last().map_or_default(|s| s.ident.to_string());
         if ASSERTS.contains(&name.as_str()) {
             let message = "an assert panics in production; return an error, or use debug_assert! for a check that \
                            only tests need (ANSSI LANG-LIMIT-PANIC-SRC)";
@@ -240,7 +240,7 @@ impl<'ast> Visit<'ast> for Hygiene {
 
     fn visit_item_impl(&mut self, i: &'ast syn::ItemImpl) {
         if self.in_layer("domain")
-            && let Some((_, path, _)) = &i.trait_
+            && let Some((path, _)) = &i.trait_
             && (is_deref(path) || is_from_primitive(path))
         {
             self.push(i.span(), "domain-value", DOMAIN_VALUE);

@@ -1,6 +1,6 @@
 # 0001 - Foundations
 
-- **Status**: accepted
+- **Status**: accepted; the versions in decision 2 moved by 0015
 - **Date**: 2026-11-12
 
 ## Context
