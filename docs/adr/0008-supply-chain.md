@@ -1,6 +1,6 @@
 # 0008 - Supply chain
 
-- **Status**: accepted
+- **Status**: accepted; `verify --full` is `verify` since 0014
 - **Date**: 2026-11-12
 
 ## Context

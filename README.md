@@ -1,6 +1,6 @@
 # rust-base
 
-A Rust base for strict DDD and clean-architecture backend services that AI agents extend. It ships almost no features. It ships enforcement: lint, layer, manifest, and source rules a tool checks, a fixture that proves every rule fires, an agent guard, and skills an agent follows.
+A Rust base for strict DDD and clean-architecture backend services that AI agents extend. It ships almost no features. It ships enforcement: lint, layer, manifest, and source rules a tool checks, a fixture that proves every rule fires, and an agent guard.
 
 Read [AGENTS.md](AGENTS.md) first, then [docs/adr/](docs/adr/README.md).
 
@@ -25,7 +25,7 @@ platform/{task,http,clock}                                          shared techn
 xtask/                                                              gates, guard, generator; gate code in src/gates
 fixtures/{violations/<rule>,clean}                                  one failing fixture per rule, one compliant twin
 architecture.toml  clippy.toml  deny.toml  Cargo.toml               the rules
-docs/adr/  .agents/skills/                                          decisions and agent skills
+docs/                                                               decisions, review checklist, desktop notes
 ```
 
 ## License
