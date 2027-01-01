@@ -1,15 +1,11 @@
 # Git hooks. Protected: never bypass with --no-verify, and never loosen a hook to make a change pass.
+# Only what takes a second or two: the full check runs once, on the pull request (ADR-0014).
 pre-commit:
   jobs:
-    - name: verify
-      run: cargo xtask verify
+    - name: verify quick
+      run: cargo xtask verify --quick
 
 commit-msg:
   jobs:
     - name: commit message
       run: cargo xtask commitmsg {1}
-
-pre-push:
-  jobs:
-    - name: verify full
-      run: cargo xtask verify --full

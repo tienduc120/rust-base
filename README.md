@@ -10,8 +10,8 @@ You need rustup (it reads `rust-toolchain.toml`), Git, and on Windows the Visual
 
 ```sh
 cargo xtask doctor          # checks the toolchain and the pinned tools, prints install commands
-lefthook install            # runs the gates on every commit and push
-cargo xtask verify          # every gate; --full adds cargo-deny, unused deps, docs, and the rules proof
+lefthook install            # runs the quick gates on every commit
+cargo xtask verify          # every gate, as CI runs it once per pull request; --quick skips clippy, tests, and the slow rest
 cargo nextest run -p <crate>  # the test loop
 ```
 

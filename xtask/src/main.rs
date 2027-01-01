@@ -23,10 +23,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Run every gate (the pre-commit hook does). --full adds cargo-deny, unused deps, docs, and the rules proof.
+    /// Run every gate, once per change (CI does). --quick runs only format, xtask's own gates, and spelling (the
+    /// pre-commit hook does).
     Verify {
         #[arg(long)]
-        full: bool,
+        quick: bool,
     },
     /// Prove every rule fires on its fixture in fixtures/violations and stays silent on fixtures/clean.
     Rules,
@@ -60,7 +61,7 @@ fn main() -> ExitCode {
         .map_or_else(|| PathBuf::from("."), Path::to_path_buf);
     let mut out = io::stdout().lock();
     let result = match cli.command {
-        Cmd::Verify { full } => gates::verify::run(&root, full, &mut out),
+        Cmd::Verify { quick } => gates::verify::run(&root, quick, &mut out),
         Cmd::Rules => gates::rules::run(&root, &mut out),
         Cmd::Commitmsg { file, commit } => {
             gates::commitmsg::run(&root, &file, commit.as_deref(), &mut io::stderr().lock())
