@@ -95,3 +95,15 @@ fn a_fixture_whose_directory_shares_a_prefix_with_another_is_not_credited_with_i
 
     assert!(!judge(&specs, &diags)[0].pass);
 }
+
+#[test]
+fn another_rule_that_mentions_the_expected_one_does_not_count() {
+    let specs = vec![spec("arch-platform", "gates", "arch-platform")];
+    let diags = vec![diag(
+        "gates",
+        "arch-platform/services/arch-platform/application/Cargo.toml",
+        "manifest-dependency: path dependency `platform-arch-platform-net` may only reach a sibling layer",
+    )];
+
+    assert!(!judge(&specs, &diags)[0].pass);
+}
