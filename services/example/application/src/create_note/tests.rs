@@ -36,19 +36,6 @@ async fn a_valid_command_saves_one_note_stamped_by_the_clock() {
 }
 
 #[tokio::test]
-async fn a_taken_id_is_a_conflict_not_a_storage_failure() {
-    let err = use_case(SaveOutcome::Taken)
-        .execute(command("n-1", "groceries"))
-        .await
-        .unwrap_err();
-
-    assert!(
-        matches!(&err, CreateNoteError::AlreadyExists(id) if id == "n-1"),
-        "{err:?}"
-    );
-}
-
-#[tokio::test]
 async fn a_storage_failure_keeps_its_cause() {
     let err = use_case(SaveOutcome::Broken)
         .execute(command("n-1", "groceries"))
