@@ -26,7 +26,8 @@ enum Step {
 /// Warnings fail the build, without touching RUSTFLAGS and the build cache (Rust 1.97).
 const DENY_WARNINGS: &[(&str, &str)] = &[("CARGO_BUILD_WARNINGS", "deny")];
 
-fn plan(full: bool) -> Vec<Step> {
+/// `quick` is what a commit needs in seconds; the full check runs once per change (ADR-0014).
+fn plan(quick: bool) -> Vec<Step> {
     let mut steps = vec![
         Step::Cmd {
             name: "fmt",
@@ -36,26 +37,26 @@ fn plan(full: bool) -> Vec<Step> {
         },
         Step::Gates,
         Step::Cmd {
-            name: "clippy",
-            program: "cargo",
-            args: &["clippy", "--workspace", "--all-targets", "--locked"],
-            env: DENY_WARNINGS,
-        },
-        Step::Cmd {
-            name: "tests",
-            program: "cargo",
-            args: &["nextest", "run", "--workspace", "--locked", "--no-tests=pass"],
-            env: DENY_WARNINGS,
-        },
-        Step::Cmd {
             name: "typos",
             program: "typos",
             args: &[],
             env: &[],
         },
     ];
-    if full {
+    if !quick {
         steps.extend([
+            Step::Cmd {
+                name: "clippy",
+                program: "cargo",
+                args: &["clippy", "--workspace", "--all-targets", "--locked"],
+                env: DENY_WARNINGS,
+            },
+            Step::Cmd {
+                name: "tests",
+                program: "cargo",
+                args: &["nextest", "run", "--workspace", "--locked", "--no-tests=pass"],
+                env: DENY_WARNINGS,
+            },
             Step::Cmd {
                 name: "deny",
                 program: "cargo",
@@ -80,11 +81,11 @@ fn plan(full: bool) -> Vec<Step> {
     steps
 }
 
-pub(crate) fn run(root: &Path, full: bool, out: &mut impl Write) -> Result<bool> {
+pub(crate) fn run(root: &Path, quick: bool, out: &mut impl Write) -> Result<bool> {
     let logs = root.join(".xtask/logs");
     fs::create_dir_all(&logs)?;
     let mut failed = 0;
-    for step in plan(full) {
+    for step in plan(quick) {
         let start = Instant::now();
         let (name, pass, output) = match step {
             Step::Gates => {

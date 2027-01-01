@@ -4,9 +4,9 @@ One file per decision, numbered, never edited after acceptance (supersede it wit
 
 | # | Title | Status |
 | --- | --- | --- |
-| [0001](0001-foundations.md) | Foundations | accepted |
-| [0002](0002-gates-proven-by-fixtures.md) | Gates, proven by fixtures | accepted |
-| [0003](0003-git-hooks.md) | Git hooks | accepted |
+| [0001](0001-foundations.md) | Foundations | accepted; the versions in decision 2 moved by 0015 |
+| [0002](0002-gates-proven-by-fixtures.md) | Gates, proven by fixtures | accepted; decisions 1 and 4 superseded by 0014 |
+| [0003](0003-git-hooks.md) | Git hooks | accepted; decisions 2 and 4 superseded by 0014 |
 | [0004](0004-lint-policy.md) | Lint policy: deny everything, suppress one item with a reason | accepted |
 | [0005](0005-agent-guard.md) | Agent guard | accepted; decision 4 superseded by 0012 |
 | [0006](0006-the-domain-is-no-std.md) | The domain is no_std | accepted |
@@ -17,5 +17,7 @@ One file per decision, numbered, never edited after acceptance (supersede it wit
 | [0011](0011-errors-are-values-owned-by-the-layer-that-raises-them.md) | Errors are values owned by the layer that raises them | accepted |
 | [0012](0012-protected-changes-are-approved-in-the-permission-prompt.md) | Protected changes are approved in the permission prompt | accepted |
 | [0013](0013-rules-from-published-rust-guides.md) | Rules from published Rust guides | accepted |
+| [0014](0014-one-full-check-per-change.md) | One full check per change | accepted |
+| [0015](0015-rust-1-101-and-current-dependencies.md) | Rust 1.101 and current dependencies | accepted |
 
 Needs an ADR first: a new external dependency, a hosted service, the toolchain pin or a pinned tool moving, a change to a published contract, or a gate added, loosened, or removed.

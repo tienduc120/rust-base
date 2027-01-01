@@ -7,7 +7,7 @@ The decisions behind it: [docs/adr/](docs/adr/README.md). What is deliberately n
 ## How to work
 
 - **Red, then green.** Write the failing test, run that crate's tests and watch it go red for the right reason, make it pass, run them again: `cargo nextest run -p <crate>`. Between steps that is the only check you run.
-- **The hooks run the gates.** The pre-commit hook runs `cargo xtask verify`, the pre-push hook and CI run `--full`, and a rejected commit names exactly what to fix. Run `verify` by hand only to read a failure in full (the logs are in `.xtask/logs`).
+- **The full check runs once per change, in CI** (ADR-0014). The pre-commit hook runs `cargo xtask verify --quick`, and a rejected commit names exactly what to fix. Open the pull request as a draft and mark it ready when the work is done: that starts `cargo xtask verify` on Linux and Windows. Run `verify` by hand only to reproduce a failure (the logs are in `.xtask/logs`).
 - **Write Rust-shaped code**, idiomatic to Rust rather than ported line by line from another language. For an idiom you are unsure of, read the [Microsoft Pragmatic Rust Guidelines](https://microsoft.github.io/rust-guidelines/agents/all.txt).
 
 ## Commands
@@ -17,7 +17,8 @@ Run from the repository root. There is no Make; `cargo xtask` is the command sur
 | Need | Command |
 | --- | --- |
 | Tests (the TDD loop) | `cargo nextest run -p <crate>` (never `cargo test`: it has no per-test timeout; nextest kills a test after two minutes) |
-| Run the gates (hooks and CI do this) | `cargo xtask verify`; `--full` adds cargo-deny, unused dependencies, docs, and the rules proof |
+| The quick gates: format, layer, manifest, and source rules, spelling (the pre-commit hook does this) | `cargo xtask verify --quick` |
+| Every gate: also clippy, tests, cargo-deny, unused dependencies, docs, and the rules proof (CI does this) | `cargo xtask verify` |
 | Prove every rule fires on its fixture | `cargo xtask rules` |
 | Check the toolchain and pinned tools | `cargo xtask doctor` (prints the install command for anything missing) |
 | Install the git hooks (once per clone) | `lefthook install` |
@@ -29,14 +30,15 @@ Run from the repository root. There is no Make; `cargo xtask` is the command sur
 ## Hard rules
 
 - **Test first.** No production code without a test that failed first, for the right reason. Unit tests live in a sibling file (`#[cfg(test)] mod tests;` next to `<module>/tests.rs`), never inline. Follow the `writing-rust-tests` skill.
+- **One behaviour, one test**, at the outermost layer that can show it; an inner layer gets a test only for what the outer one cannot show. Delete a test as a double only after you broke the code it guards and saw another check fail (ADR-0014).
 - **Start a service with the generator.** `cargo xtask new-service` copies the witness `services/example` under a new name, so it starts green. Change `services/example` only when every future service should change, and keep it passing every gate.
 - **Errors are typed values owned by the layer that raises them.** `Result<T, E>` with a `thiserror` enum per operation; never panic for an expected failure; keep the cause as `#[source]`; only `interfaces` maps an outcome to a status, with an exhaustive `match`. `anyhow` is for the tool only. Follow the `handling-errors` skill (ADR-0011).
 - **Concurrency only through `platform-task`, serving only through `platform-http`, time only through `platform-clock`.** clippy refuses `tokio::spawn`, `std::thread::spawn`, `std::thread::sleep`, `axum::serve`, `SystemTime::now`, `CancellationToken::new`, `std::env::var`, and `std::process::exit` everywhere else (ADR-0009).
 - **Suppress a lint only with `#[expect(lint, reason = "...")]` on the one item that needs it.** `#[allow]` and crate-wide `#![allow]` are refused. A suppression is debt: say so to the user.
 - **A new dependency is a decision, not an edit.** Versions live once in the root `Cargo.toml` (`[workspace.dependencies]`), which is protected; a member writes `{ workspace = true }`. Propose it with an ADR, and credit it in the README.
 - **Never weaken a gate to make a change pass.** `Cargo.toml`, `clippy.toml`, `architecture.toml`, `deny.toml`, the other root configs, `xtask/src/gates`, and `fixtures/` are the rules that judge you: change them only with the user's explicit approval. Fix the cause instead.
-- **Every rule has a fixture.** A new or changed rule gets a violation fixture in `fixtures/violations/<id>/` with a `rule.toml` naming its enforcer (`clippy` or `gates`) and the text it must report, and `cargo xtask rules` must stay green. The clean twin in `fixtures/clean/` must stay free of findings.
-- **Never bypass git hooks** (`--no-verify`, `LEFTHOOK=0`). `lefthook.yml` runs `verify` before each commit, `commitmsg` on the message, and `verify --full` before a push.
+- **Every rule has a fixture.** A new or changed rule gets a violation fixture in `fixtures/violations/<id>/` with a `rule.toml` naming its enforcer and what it must report (the exact rule id for `gates`, a text for `clippy`), and `cargo xtask rules` must stay green. The clean twin in `fixtures/clean/` must stay free of findings.
+- **Never bypass git hooks** (`--no-verify`, `LEFTHOOK=0`). `lefthook.yml` runs `verify --quick` before each commit and `commitmsg` on the message.
 - **A `refactor:` commit may only add tests**, never change an existing test line (the commit-msg hook enforces it): a changed expectation means behaviour changed, so it is a `fix:` or `feat:`.
 - **Evidence, not claims.** "Tests pass" means you ran them and saw the result. Name every step you skipped and why.
 - **Comments say why**, never what, and stay short. Conventional Commits: `type(scope): subject`, imperative, lowercase, at most 72 characters.
@@ -68,7 +70,7 @@ Enforced, each with a fixture:
 - **Source rules** (syn): aggregate shape, `restore` only in infrastructure, no `extern crate std` in a `no_std` crate, no inline test modules, no crate-wide `#![allow]`.
 - **Rules from published guides** (`cargo xtask verify`, ADR-0013): no `assert!` outside tests (`debug_assert!` is fine); domain values with private fields and fallible construction (no `pub` field, `Deref`, or `From<primitive>`); no mutable statics in services; no direct file, network, process, or environment access in the application layer; no `#[path]`; error messages lowercase with no trailing period; log values as fields, not inside the message; no glob re-exports; overflow checks on in release and never turned off; no build flags from the environment (`RUSTFLAGS`, `RUSTC_WRAPPER`).
 - **Lints** (`Cargo.toml`, `clippy.toml`): clippy `all` and `pedantic` at deny, plus picked restriction lints: no `unwrap`/`expect`/`panic`/`todo`/indexing outside tests, no `println!`, no `mod.rs`, no wildcard arm on an enum, no `#[allow]`, no `unsafe`, functions under 80 lines, no lock guard across an `.await`, every public type implements `Debug`, no `.ok();` that drops an error, no `catch_unwind`, no `Box::leak` or `ManuallyDrop`, no `as _`, public items linted like private ones, and the bans listed under Hard rules.
-- **Supply chain** (`deny.toml`, in `verify --full`): permissive licenses only, advisories, crates.io only, and banned crates (`anyhow` outside the tool, `async-trait`, `lazy_static`, `openssl`, deprecated YAML crates, and `ctor`/`inventory`/`linkme`, since no code runs before `main`).
+- **Supply chain** (`deny.toml`): permissive licenses only, advisories, crates.io only, and banned crates (`anyhow` outside the tool, `async-trait`, `lazy_static`, `openssl`, deprecated YAML crates, and `ctor`/`inventory`/`linkme`, since no code runs before `main`).
 - **Tests**: nextest fails a test after two minutes and fails one that leaks a child process.
 
 ## Server-only rules
@@ -83,7 +85,6 @@ This base targets backend services, and a few rules exist only for that. Each ca
 | `interfaces` maps outcomes to HTTP status | `services/example/interfaces` | map them to UI state and messages; keep the exhaustive `match` |
 | `unsafe_code = "forbid"` everywhere | `Cargo.toml` | Win32 and COM calls are `unsafe`: allow it in one `platform-windows` crate only, with every block documented (`undocumented_unsafe_blocks`) |
 | `platform-task` on tokio, and the spawn bans | `platform/task`, `clippy.toml` | keep them for background work; the UI toolkit's own event loop runs on the main thread, started from the desktop root |
-| CI on Linux only | `.github/workflows/ci.yml` | add a `windows-latest` job |
 
 ## Agent guard
 
