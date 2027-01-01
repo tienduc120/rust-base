@@ -27,8 +27,8 @@ The reasons are in [docs/adr/](docs/adr/README.md). What is deliberately not bui
 
 ## Rules
 
-- **Never weaken a gate to make a change pass.** The root configs, `xtask/src/gates`, `.github/`, and `fixtures/` judge you: fix the cause, and change them only when the user asked for it. A suppression is one `#[expect(lint, reason = "...")]` on one item, and you tell the user about it.
-- **A new or changed rule has a fixture** in `fixtures/violations/<id>/`, whose `rule.toml` names the enforcer and the exact rule id. `fixtures/clean/` stays free of findings.
+- **Never weaken a gate to make a change pass.** The root configs, `gates/`, and `.github/` judge you: fix the cause, and change them only when the user asked for it. A suppression is one `#[expect(lint, reason = "...")]` on one item, and you tell the user about it.
+- **A new or changed rule has a fixture** in `gates/fixtures/violations/<id>/`, whose `rule.toml` names the enforcer and the exact rule id. `gates/fixtures/clean/` stays free of findings.
 - **A new dependency is the user's decision**: an ADR, its version in the root `Cargo.toml`, and a credit in the README.
 - **Credit what you reference** in the README, in the same change. Copied or adapted material needs an MIT, BSD, or Apache-2.0 license and a `NOTICE.md` entry.
 - **A `refactor:` commit never changes an existing test line.** A changed expectation is a `fix:` or a `feat:`.

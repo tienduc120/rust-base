@@ -339,6 +339,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "gates"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cargo_metadata",
+ "clap",
+ "proc-macro2",
+ "serde",
+ "serde_json",
+ "syn",
+ "toml",
+ "toml_edit",
+ "walkdir",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1112,16 +1128,8 @@ dependencies = [
 name = "xtask"
 version = "0.1.0"
 dependencies = [
- "anyhow",
- "cargo_metadata",
  "clap",
- "proc-macro2",
- "serde",
- "serde_json",
- "syn",
- "toml",
- "toml_edit",
- "walkdir",
+ "gates",
 ]
 
 [[package]]
