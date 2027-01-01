@@ -1,0 +1,9 @@
+# The libraries the shared fixtures use. `cargo xtask rules` adds an entry only where the repository's root Cargo.toml
+# has none: the fixtures stand or fall on its versions when it has them.
+anyhow = "1"
+axum = { version = "0.8", default-features = false, features = ["tokio"] }
+serde = { version = "1", features = ["derive"] }
+thiserror = { version = "2", default-features = false }
+tokio = { version = "1", default-features = false }
+tokio-util = { version = "0.7", default-features = false }
+tracing = { version = "0.1", default-features = false, features = ["std"] }

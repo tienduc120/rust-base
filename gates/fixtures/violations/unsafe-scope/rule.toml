@@ -1,0 +1,3 @@
+enforcer = "gates"
+contains = "unsafe-scope"
+doc = "unsafe code lives in one crate: nowhere else may unsafe_code be lowered"

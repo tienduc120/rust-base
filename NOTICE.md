@@ -8,7 +8,7 @@ None yet. Configuration was written fresh after reading the projects in the READ
 
 ## Crates (used as dependencies, not copied)
 
-Their versions are pinned once in the root `Cargo.toml` and their licenses are checked by `cargo deny check licenses` against the allowlist in `deny.toml`. `anyhow`, `clap`, `syn`, `cargo_metadata`, `toml_edit`, `walkdir`, and `regex` belong to `xtask` only.
+Their versions are pinned once in the root `Cargo.toml` and their licenses are checked by `cargo deny check licenses` against the allowlist in `deny.toml`. `anyhow`, `clap`, `syn`, `cargo_metadata`, `toml_edit`, `walkdir`, and `regex` belong to `gates` and `xtask` only.
 
 ## Developer tools (installed, not copied)
 
