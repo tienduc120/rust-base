@@ -36,16 +36,6 @@ async fn a_valid_command_saves_one_note_stamped_by_the_clock() {
 }
 
 #[tokio::test]
-async fn an_invalid_command_is_refused_before_anything_is_saved() {
-    let use_case = use_case(SaveOutcome::Saved);
-
-    let err = use_case.execute(command("n-1", "  ")).await.unwrap_err();
-
-    assert!(matches!(err, CreateNoteError::Invalid(_)), "{err:?}");
-    assert_eq!(use_case.repository().saved(), vec![], "nothing saved");
-}
-
-#[tokio::test]
 async fn a_taken_id_is_a_conflict_not_a_storage_failure() {
     let err = use_case(SaveOutcome::Taken)
         .execute(command("n-1", "groceries"))

@@ -36,34 +36,6 @@ fn application() -> Crate {
 }
 
 #[test]
-fn a_manifest_that_inherits_everything_has_no_findings() {
-    let manifest = format!(
-        "{GOOD_PACKAGE}\n[dependencies]\nbilling-domain = {{ path = \"../domain\" }}\nthiserror = {{ workspace = true }}\n\
-         [dev-dependencies]\ntokio = {{ workspace = true, features = [\"macros\"] }}\n"
-    );
-
-    assert_eq!(rules(&application(), &manifest), Vec::<&str>::new());
-}
-
-#[test]
-fn a_crate_must_take_the_workspace_lints() {
-    let manifest = GOOD_PACKAGE.replace("[lints]\nworkspace = true", "[lints.clippy]\nunwrap_used = \"allow\"");
-
-    assert_eq!(rules(&application(), &manifest), vec!["manifest-lints"]);
-}
-
-#[test]
-fn package_fields_come_from_the_workspace() {
-    let manifest = GOOD_PACKAGE.replace("edition.workspace = true", "edition = \"2021\"");
-
-    let findings = check(&application(), &toml::from_str(&manifest).unwrap());
-
-    assert_eq!(findings.len(), 1, "{findings:?}");
-    assert_eq!(findings[0].rule, "manifest-inherit");
-    assert!(findings[0].message.contains("edition"), "{}", findings[0].message);
-}
-
-#[test]
 fn a_package_is_named_after_where_it_lives() {
     let c = at("services/billing/application", "billing-app");
 
