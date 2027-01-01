@@ -46,7 +46,7 @@ disallowed-methods = [
   # Time and cancellation come from the caller.
   { path = "std::time::SystemTime::now", reason = "read time through the platform_clock::Clock port" },
   { path = "jiff::Timestamp::now", reason = "read time through the platform_clock::Clock port" },
-  { path = "jiff::Zoned::now", reason = "read time through the platform_clock::Clock port" },
+  { path = "jiff::ZonedDateTime::now", reason = "read time through the platform_clock::Clock port" },
   { path = "tokio_util::sync::CancellationToken::new", reason = "derive from the caller's token with child_token(); only a composition root makes a root token" },
 
   # Process-wide state is set once, in the composition root.

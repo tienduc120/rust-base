@@ -83,10 +83,7 @@ fn load_specs(root: &Path) -> Result<Vec<(String, Spec)>> {
     let mut specs = Vec::new();
     for entry in fs::read_dir(root.join("fixtures/violations")).context("read fixtures/violations")? {
         let dir = entry?.path();
-        let id = dir
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
+        let id = dir.file_name().map_or_default(|n| n.to_string_lossy().into_owned());
         let text = fs::read_to_string(dir.join("rule.toml")).with_context(|| format!("{id}: read rule.toml"))?;
         specs.push((
             id.clone(),
@@ -106,10 +103,7 @@ fn stage(root: &Path) -> Result<PathBuf> {
     let violations = fs::read_dir(root.join("fixtures/violations"))?.map(|e| e.map(|e| e.path()));
     for dir in violations.chain([Ok(root.join("fixtures/clean"))]) {
         let dir = dir?;
-        let name = dir
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
+        let name = dir.file_name().map_or_default(|n| n.to_string_lossy().into_owned());
         copy_tree(&dir, &stage.join(&name), &stage, &mut members)?;
     }
     for config in CONFIGS {

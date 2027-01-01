@@ -19,9 +19,5 @@ toml = { workspace = true }
 toml_edit = { workspace = true }
 walkdir = { workspace = true }
 
-[package.metadata.cargo-shear]
-# Not called directly: it is here to turn on `span-locations`, which gives syn's findings their line numbers.
-ignored = ["proc-macro2"]
-
 [lints]
 workspace = true

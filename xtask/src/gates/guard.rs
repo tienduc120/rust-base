@@ -286,7 +286,7 @@ fn bypasses_hooks(env: &[&str], command: &[&str]) -> Option<String> {
         .iter()
         .filter_map(|e| e.split_once('='))
         .any(|(k, v)| ((k == "LEFTHOOK" || k == "HUSKY") && v == "0") || k == "LEFTHOOK_EXCLUDE");
-    let first = command.first().map(|f| f.to_ascii_lowercase()).unwrap_or_default();
+    let first = command.first().map_or_default(|f| f.to_ascii_lowercase());
     let ps_off = first.starts_with("$env:lefthook") || first.starts_with("$env:husky");
     let uninstall = first == "lefthook" && command.get(1) == Some(&"uninstall");
     let git = first == "git"
