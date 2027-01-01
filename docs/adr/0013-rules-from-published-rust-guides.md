@@ -1,6 +1,6 @@
 # 0013 - Rules from published Rust guides
 
-- **Status**: accepted
+- **Status**: accepted; the advice in decision 7 is now in `docs/reviewing.md`
 - **Date**: 2026-11-14
 
 ## Context

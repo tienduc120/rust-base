@@ -5,7 +5,7 @@
 
 ## Context
 
-One change met the same gates up to four times: clippy and the tests at every commit, the full check at every push, the full check again on the pull request, and once more on `main` after the merge. The last run could find nothing new, because GitHub checks a pull request already merged with `main`. Agents ship many small changes, so the repeats were most of the waiting and, in a private repository, most of the bill.
+One change met the same gates up to four times: clippy and the tests at every commit, the full check at every push, the full check again on the pull request, and once more on `main` after the merge. The last run repeated the one before it, because GitHub checks a pull request already merged with `main`. Agents ship many small changes, so the repeats were most of the waiting and, in a private repository, most of the bill.
 
 The tests repeated themselves too. Seventeen unit tests of xtask's gates proved what a fixture already proves. And one fixture proved nothing: with the `arch-platform` rule turned off, its fixture still passed, because another rule's message mentions a crate whose name contains `arch-platform`.
 
@@ -25,7 +25,8 @@ This replaces decisions 1 and 4 of ADR-0002 and decisions 2 and 4 of ADR-0003.
 ## Consequences
 
 - Positive: a commit waits for about a second, a change is fully checked once per system, and a fixture can no longer pass on another rule's finding.
-- Negative: a clippy finding or a test broken in another crate shows on the pull request, not at the commit. Two pull requests that each pass can still break `main` together; the next pull request or the weekly run shows it.
+- Negative: a clippy finding or a test broken in another crate shows on the pull request, not at the commit. Two pull requests that each pass can still break `main` together; the next pull request or the weekly run shows it. A direct push to `main` is not checked until the weekly run, so a repository needs a ruleset that requires a pull request with the checks `verify (ubuntu-latest)` and `verify (windows-latest)`.
+- Negative: changing the base branch of a ready pull request starts no run; close and reopen it.
 - Neutral: `cargo xtask verify` still runs the full check by hand, for a repository without CI.
 
 ## Alternatives considered
