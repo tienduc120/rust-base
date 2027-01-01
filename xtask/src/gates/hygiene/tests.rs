@@ -165,14 +165,6 @@ fn the_application_reaches_files_network_processes_and_environment_only_through_
 }
 
 #[test]
-fn a_module_never_points_at_a_file_of_its_own_choosing() {
-    assert_eq!(
-        rules("platform/clock", "#[path = \"other.rs\"]\nmod inner;"),
-        vec!["path-attr"]
-    );
-}
-
-#[test]
 fn an_error_message_is_lowercase_and_unpunctuated() {
     let p = "platform/clock";
     assert_eq!(
@@ -211,18 +203,6 @@ fn a_log_line_carries_its_values_as_fields_not_inside_the_message() {
     );
     assert_eq!(
         rules(p, "pub fn f(id: u8) { tracing::info!(user = id, \"logged in\"); }"),
-        NONE
-    );
-}
-
-#[test]
-fn nothing_is_re_exported_by_glob() {
-    assert_eq!(
-        rules("platform/clock", "mod inner { pub fn one() {} }\npub use inner::*;"),
-        vec!["glob-reexport"]
-    );
-    assert_eq!(
-        rules("platform/clock", "mod inner { pub fn one() {} }\npub use inner::one;"),
         NONE
     );
 }

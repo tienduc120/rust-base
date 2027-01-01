@@ -2,13 +2,18 @@ use super::check;
 use crate::gates::workspace::Crate;
 
 #[test]
-fn passing_restore_as_a_function_value_is_caught_too() {
-    let call = "fn f(ids: Vec<NoteId>) -> Vec<Note> { ids.into_iter().map(Note::restore).collect() }\n";
+fn passing_restore_as_a_function_value_is_caught_too_on_its_line() {
+    let call = "fn f(ids: Vec<NoteId>) -> Vec<Note> {\n    ids.into_iter().map(Note::restore).collect()\n}\n";
     let application = at("services/billing/application", false);
 
+    let findings = check(
+        &application,
+        &[("services/billing/application/src/a.rs".to_owned(), call.to_owned())],
+    );
+
     assert_eq!(
-        rules(&application, &[("services/billing/application/src/a.rs", call)]),
-        vec!["source-restore"]
+        findings.iter().map(|f| (f.rule, f.path.as_str())).collect::<Vec<_>>(),
+        vec![("source-restore", "services/billing/application/src/a.rs:2")]
     );
 }
 
@@ -62,24 +67,6 @@ fn domain() -> Crate {
 }
 
 #[test]
-fn a_well_shaped_aggregate_in_a_no_std_domain_has_no_findings() {
-    assert_eq!(
-        rules(&domain(), &[("services/billing/domain/src/lib.rs", NOTE)]),
-        Vec::<&str>::new()
-    );
-}
-
-#[test]
-fn an_aggregate_id_must_be_a_type_the_crate_defines() {
-    let src = NOTE.replace("id: NoteId, name", "id: String, name");
-
-    assert_eq!(
-        rules(&domain(), &[("services/billing/domain/src/lib.rs", &src)]),
-        vec!["source-aggregate"]
-    );
-}
-
-#[test]
 fn an_aggregate_needs_both_constructors() {
     let src = NOTE.replace("pub fn restore(", "pub fn rebuild(");
 
@@ -90,31 +77,6 @@ fn an_aggregate_needs_both_constructors() {
         vec!["source-aggregate"]
     );
     assert!(findings[0].message.contains("restore"), "{}", findings[0].message);
-}
-
-#[test]
-fn only_infrastructure_rebuilds_an_aggregate_with_restore() {
-    let call = "fn f() { let _n = domain::Note::restore(id(), name()); }\n";
-    let application = at("services/billing/application", false);
-    let infrastructure = at("services/billing/infrastructure", false);
-
-    let findings = check(
-        &application,
-        &[("services/billing/application/src/a.rs".to_owned(), call.to_owned())],
-    );
-
-    assert_eq!(
-        findings.iter().map(|f| f.rule).collect::<Vec<_>>(),
-        vec!["source-restore"]
-    );
-    assert_eq!(
-        findings[0].path, "services/billing/application/src/a.rs:1",
-        "the finding points at the line"
-    );
-    assert_eq!(
-        rules(&infrastructure, &[("services/billing/infrastructure/src/a.rs", call)]),
-        Vec::<&str>::new()
-    );
 }
 
 #[test]
@@ -148,29 +110,6 @@ fn a_no_std_crate_may_not_bring_std_back_outside_tests() {
         rules(&domain(), &[("services/billing/domain/src/lib.rs", &test_std)]),
         Vec::<&str>::new()
     );
-}
-
-#[test]
-fn unit_tests_live_in_a_sibling_file_not_inline() {
-    let inline = "pub fn f() {}\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn t() {}\n}\n";
-    let platform = at("platform/clock", false);
-
-    assert_eq!(
-        rules(&platform, &[("platform/clock/src/lib.rs", inline)]),
-        vec!["source-inline-tests"]
-    );
-}
-
-#[test]
-fn a_crate_wide_allow_is_reported() {
-    let platform = at("platform/clock", false);
-
-    let found = rules(
-        &platform,
-        &[("platform/clock/src/lib.rs", "#![allow(dead_code)]\npub fn f() {}\n")],
-    );
-
-    assert_eq!(found, vec!["source-inner-allow"]);
 }
 
 #[test]

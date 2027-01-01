@@ -15,6 +15,16 @@ A test that never went red proves nothing; a test written after the code only de
 
 An existing test is the specification: change it only when the specification changes, and say so in the commit. A `refactor:` commit only adds tests.
 
+## One behaviour, one test
+
+Test a behaviour at the outermost layer that can show it: a request to the router proves the mapping, the use case, and the domain rule behind it at once. Write a test further in only for what that one cannot show:
+
+- many inputs to one rule: one request proves the rule is connected, the domain's own tests cover its cases;
+- a detail the outer layer hides on purpose, such as the cause behind an "internal error";
+- a cancellation, a timeout, or a race.
+
+Before you add a test, look for the one that would already fail. Before you delete one as a double, break the code it guards and watch another test go red.
+
 ## Where a test lives
 
 - A unit test sits in a sibling file: `#[cfg(test)] mod tests;` at the end of `foo.rs`, the tests in `foo/tests.rs` (`lib.rs` pairs with `src/tests.rs`). The source rules refuse an inline test module.
