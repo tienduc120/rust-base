@@ -17,7 +17,7 @@ use toml_edit::{DocumentMut, Item};
 pub(crate) struct Spec {
     /// `clippy` (rustc and clippy diagnostics) or `gates` (xtask's own: arch, manifest, source).
     pub(crate) enforcer: String,
-    /// Text a finding on this fixture must contain; it pins the rule that fired, not just any finding.
+    /// The rule that must fire: for `gates` its exact id, for `clippy` text its diagnostic contains.
     pub(crate) contains: String,
     /// What the rule protects, for a person reading the fixture.
     pub(crate) doc: String,
@@ -223,7 +223,7 @@ pub(crate) fn judge(specs: &[(String, Spec)], diags: &[Diag]) -> Vec<Outcome> {
             let here = under(id);
             let pass = here
                 .iter()
-                .any(|d| d.enforcer == spec.enforcer && d.text.contains(&spec.contains));
+                .any(|d| d.enforcer == spec.enforcer && names_rule(d, &spec.contains));
             let detail = format!(
                 "{} -- expected {} to report `{}` here; it reported: {}",
                 spec.doc,
@@ -246,6 +246,15 @@ pub(crate) fn judge(specs: &[(String, Spec)], diags: &[Diag]) -> Vec<Outcome> {
         detail,
     });
     outcomes
+}
+
+/// A `gates` finding starts with its rule id. Searching the whole text would also match a crate named after the rule.
+fn names_rule(d: &Diag, rule: &str) -> bool {
+    if d.enforcer == "gates" {
+        d.text.split_once(": ").is_some_and(|(id, _)| id == rule)
+    } else {
+        d.text.contains(rule)
+    }
 }
 
 fn seen(diags: &[&Diag]) -> String {
