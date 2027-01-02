@@ -48,6 +48,11 @@ fn a_package_is_named_after_where_it_lives() {
         rules(&platform, &GOOD_PACKAGE.replace("billing-application", "clock")),
         vec!["manifest-name"]
     );
+    let program = at("apps/shop", "shop-app");
+    assert_eq!(
+        rules(&program, &GOOD_PACKAGE.replace("billing-application", "shop-app")),
+        vec!["manifest-name"]
+    );
 }
 
 #[test]

@@ -114,3 +114,62 @@ fn a_crate_outside_the_known_places_or_with_an_unknown_layer_is_reported() {
 
     assert_eq!(rules(&crates), vec!["arch-location", "arch-location"]);
 }
+
+fn with_contracts() -> Vec<Crate> {
+    let mut crates = service("billing");
+    crates.extend(service("orders").into_iter().filter(|c| c.rel.starts_with("services/")));
+    for svc in ["billing", "orders"] {
+        let mut contract = krate(
+            &format!("services/{svc}/contract"),
+            &format!("{svc}-contract"),
+            &["serde"],
+        );
+        contract.no_std = true;
+        crates.push(contract);
+    }
+    crates
+}
+
+#[test]
+fn another_service_is_seen_only_through_its_contract_and_only_by_infrastructure() {
+    let edge = |from, to| rules(&with_dep(with_contracts(), from, to, false));
+
+    assert_eq!(edge("orders-infrastructure", "billing-contract"), Vec::<&str>::new());
+    assert_eq!(
+        edge("orders-infrastructure", "billing-domain"),
+        vec!["arch-cross-service"]
+    );
+    assert_eq!(
+        edge("orders-application", "billing-contract"),
+        vec!["arch-cross-service"]
+    );
+}
+
+#[test]
+fn a_service_fills_its_own_contract_but_the_contract_knows_no_other_layer() {
+    let edge = |from, to| rules(&with_dep(with_contracts(), from, to, false));
+
+    assert_eq!(edge("billing-application", "billing-contract"), Vec::<&str>::new());
+    assert_eq!(edge("billing-contract", "billing-domain"), vec!["arch-layer"]);
+}
+
+#[test]
+fn a_program_puts_several_services_together_but_not_another_root() {
+    let mut crates = with_contracts();
+    crates.push(krate(
+        "apps/shop",
+        "shop",
+        &[
+            "billing-infrastructure",
+            "orders-infrastructure",
+            "orders-interfaces",
+            "platform-http",
+        ],
+    ));
+
+    assert_eq!(rules(&crates), Vec::<&str>::new());
+    assert_eq!(
+        rules(&with_dep(crates, "shop", "billing-api", false)),
+        vec!["arch-layer"]
+    );
+}

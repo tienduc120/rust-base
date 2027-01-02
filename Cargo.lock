@@ -246,7 +246,7 @@ dependencies = [
 
 [[package]]
 name = "example-api"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "example-application",
  "example-infrastructure",
@@ -262,7 +262,7 @@ dependencies = [
 
 [[package]]
 name = "example-application"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "example-domain",
  "platform-clock",
@@ -272,7 +272,7 @@ dependencies = [
 
 [[package]]
 name = "example-domain"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff",
  "thiserror",
@@ -280,7 +280,7 @@ dependencies = [
 
 [[package]]
 name = "example-infrastructure"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "example-application",
  "example-domain",
@@ -290,7 +290,7 @@ dependencies = [
 
 [[package]]
 name = "example-interfaces"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "example-application",
@@ -340,7 +340,7 @@ dependencies = [
 
 [[package]]
 name = "gates"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "cargo_metadata",
@@ -584,14 +584,14 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "platform-clock"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff",
 ]
 
 [[package]]
 name = "platform-http"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "platform-task",
@@ -603,7 +603,7 @@ dependencies = [
 
 [[package]]
 name = "platform-task"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "thiserror",
  "tokio",
@@ -1126,7 +1126,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "gates",

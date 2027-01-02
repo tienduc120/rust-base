@@ -4,11 +4,13 @@
 # Where a crate lives decides its kind:
 #   services/<service>/<layer>   one of the layer kinds below; its package is named <service>-<layer>
 #   platform/<name>              kind "platform"; its package is named platform-<name>
+#   apps/<name>                  kind "app", a program that puts several services together; its package is named <name>
 #   xtask, gates                 kind "tool"
 # A crate anywhere else is an error.
 #
 # For each kind:
-#   layers    sibling layers of the SAME service it may depend on (another service's crates never)
+#   layers    sibling layers of the SAME service it may depend on
+#   foreign   layers of OTHER services it may depend on; without it, none
 #   platform  platform crates it may depend on ("*" for all)
 #   allow     if present, the only external crates it may depend on
 #   deny      external crates it must not depend on
@@ -19,6 +21,13 @@
 #   unsafe_crate = "platform-windows"   the one crate that may hold unsafe code; without it, none may
 #   [skip_fixtures]                     shared fixtures for a rule this repository does not have, each with the reason
 
+[kinds.contract]
+# What a service shows to the others: plain values, no rules (ADR-0017). Optional.
+layers = []
+platform = []
+allow = ["serde", "jiff"]
+no_std = true
+
 [kinds.domain]
 # The domain is pure: rules and values, nothing that touches the world. Time arrives as a value.
 layers = []
@@ -28,13 +37,15 @@ no_std = true
 
 [kinds.application]
 # Use cases orchestrate the domain and declare the ports adapters implement. No runtime, no web, no database.
-layers = ["domain"]
+layers = ["domain", "contract"]
 platform = ["platform-clock"]
 allow = ["thiserror", "tracing", "jiff"]
 
 [kinds.infrastructure]
-# Adapters depend inward and never on the delivery layer.
-layers = ["domain", "application"]
+# Adapters depend inward and never on the delivery layer. Only they see another service, through its contract, and
+# translate it into their own words.
+layers = ["domain", "application", "contract"]
+foreign = ["contract"]
 platform = ["*"]
 # server-only: axum, tower-http, and hyper are web crates; a desktop app drops them here (AGENTS.md, "Server-only rules").
 deny = ["axum", "tower-http", "hyper", "anyhow"]
@@ -50,6 +61,12 @@ deny = ["sqlx", "anyhow"]
 # server-only: a desktop app replaces this kind with a desktop root that runs the window and message loop
 # (AGENTS.md, "Server-only rules").
 layers = ["domain", "application", "infrastructure", "interfaces"]
+platform = ["*"]
+deny = ["anyhow"]
+
+[kinds.app]
+# A composition root for several services, such as a desktop program (ADR-0017). Nothing depends on it.
+foreign = ["contract", "domain", "application", "infrastructure", "interfaces"]
 platform = ["*"]
 deny = ["anyhow"]
 

@@ -14,6 +14,8 @@ pub(crate) enum Location {
         layer: String,
     },
     Platform,
+    /// `apps/<name>`: a program that puts services together.
+    App,
     Tool,
     Unknown,
 }
@@ -49,6 +51,7 @@ impl Crate {
                 }
             }
             [.., "platform", _] => Location::Platform,
+            [.., "apps", _] => Location::App,
             // Checked after the layers, so `services/<svc>/xtask` is a (wrong) layer, not the tool.
             [.., "xtask" | "gates"] => Location::Tool,
             _ => Location::Unknown,

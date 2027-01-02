@@ -37,7 +37,9 @@ The reasons are in [docs/adr/](docs/adr/README.md). What is deliberately not bui
 
 ## Architecture
 
-One bounded context per service in `services/<name>/`, one crate per layer: `api` wires `interfaces` and `infrastructure` to `application`, which uses `domain`. `architecture.toml` holds every allowed edge. Shared technical code is in `platform/`, and a service never depends on another service.
+One bounded context per service in `services/<name>/`, one crate per layer: `api` wires `interfaces` and `infrastructure` to `application`, which uses `domain`. `architecture.toml` holds every allowed edge. Shared technical code is in `platform/`.
+
+Services that need each other meet in contracts (ADR-0017): `services/<name>/contract` holds plain values, and only the `infrastructure` of another service may use it. A program of several services is `apps/<name>`. Add `"apps/*"` to `members` with the first one.
 
 What the gates cannot see:
 

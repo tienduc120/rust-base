@@ -18,6 +18,16 @@ fn passing_restore_as_a_function_value_is_caught_too_on_its_line() {
 }
 
 #[test]
+fn a_program_sees_the_domain_but_may_not_rebuild_an_aggregate() {
+    let call = "fn f() -> Note { Note::restore(id(), name()) }\n";
+
+    assert_eq!(
+        rules(&at("apps/shop", false), &[("apps/shop/src/main.rs", call)]),
+        vec!["source-restore"]
+    );
+}
+
+#[test]
 fn a_test_only_helper_may_rebuild_an_aggregate() {
     let helper = "#[cfg(test)]\nfn sample() -> Note { Note::restore(id(), name()) }\n";
     let application = at("services/billing/application", false);

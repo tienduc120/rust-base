@@ -1,0 +1,13 @@
+[package]
+name = "platform-arch-app-user"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+arch-app = { path = "../../apps/arch-app" }
+
+[lints]
+workspace = true
