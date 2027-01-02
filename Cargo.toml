@@ -7,7 +7,7 @@ members = ["gates", "xtask", "platform/*", "services/*/*"]
 exclude = ["gates/fixtures"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.101"
 license = "MIT"
@@ -15,7 +15,7 @@ publish = false
 
 [workspace.dependencies]
 # The checking tool. A repository made from this one uses it by version instead of copying it (README.md):
-# gates = { git = "https://github.com/tienduc120/rust-base", tag = "v0.1.0" }
+# gates = { git = "https://github.com/tienduc120/rust-base", tag = "v0.2.0" }
 gates = { path = "gates" }
 
 # Platform crates. Services reach shared technical code only through these.

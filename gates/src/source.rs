@@ -14,8 +14,11 @@ const AGGREGATE_MARKER: &str = "agent:aggregate";
 
 /// `files` are (path relative to the repository, source) pairs of one crate.
 pub(crate) fn check(c: &Crate, files: &[(String, String)]) -> Vec<Finding> {
-    let check_restore =
-        matches!(c.location(), Location::Layer { layer, .. } if layer != "domain" && layer != "infrastructure");
+    let check_restore = match c.location() {
+        Location::Layer { layer, .. } => layer != "domain" && layer != "infrastructure",
+        Location::App => true,
+        Location::Platform | Location::Tool | Location::Unknown => false,
+    };
     let mut v = Visitor {
         no_std: c.no_std,
         check_restore,

@@ -20,6 +20,7 @@ One file per decision, numbered, never edited after acceptance (supersede it wit
 | [0014](0014-one-full-check-per-change.md) | One full check per change | accepted |
 | [0015](0015-rust-1-101-and-current-dependencies.md) | Rust 1.101 and current dependencies | accepted |
 | [0016](0016-the-gates-are-a-crate-with-a-version.md) | The gates are a crate with a version | accepted |
+| [0017](0017-services-meet-in-contracts-and-programs.md) | Services meet in contracts and programs | accepted |
 
 Needs an ADR first: a new external dependency, a hosted service, the toolchain pin or a pinned tool moving, a change to a published contract, or a gate added, loosened, or removed.
 

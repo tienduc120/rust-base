@@ -66,7 +66,7 @@ fn expected_name(c: &Crate) -> Option<String> {
     match c.location() {
         Location::Layer { service, layer } => Some(format!("{}-{layer}", last(&service))),
         Location::Platform => Some(format!("platform-{}", last(&c.rel))),
-        Location::Tool => Some(last(&c.rel)),
+        Location::App | Location::Tool => Some(last(&c.rel)),
         Location::Unknown => None,
     }
 }
@@ -108,7 +108,7 @@ fn dependency_problem(c: &Crate, name: &str, spec: &Value) -> Option<String> {
     }
     Some(format!(
         "path dependency `{name}` may only reach a sibling layer of this service (`../<layer>`); \
-         platform crates come from the workspace"
+         every other crate of this repository comes from the workspace"
     ))
 }
 

@@ -22,6 +22,7 @@ There is no Make. `cargo xtask` is the single command surface.
 ```text
 services/<name>/{domain,application,infrastructure,interfaces,api}   one bounded context, one crate per layer
 platform/{task,http,clock}                                          shared technical crates, no business logic
+services/<name>/contract, apps/<name>                               optional: what a service shows to others, and a program of several services
 gates/                                                              gates, guard, generator, as a crate other repositories use
 gates/fixtures/{violations/<rule>,clean}                            one failing fixture per rule, one compliant twin
 xtask/                                                              the commands: a main.rs that runs gates
@@ -34,7 +35,7 @@ docs/                                                               decisions, r
 Start from a copy of this repository, then:
 
 1. Delete `gates/`, and its entries in `members` and `exclude` in the root `Cargo.toml`.
-2. Take the crate by its tag there instead: `gates = { git = "https://github.com/tienduc120/rust-base", tag = "v0.1.0" }`. `cargo shear --fix` then removes the libraries only `gates` used.
+2. Take the crate by its tag there instead: `gates = { git = "https://github.com/tienduc120/rust-base", tag = "v0.2.0" }`. `cargo shear --fix` then removes the libraries only `gates` used.
 3. Allow that source in `deny.toml`, under `[sources]`: `allow-git = ["https://github.com/tienduc120/rust-base"]`.
 
 The shared fixtures prove your own configuration. `architecture.toml` holds the two settings that differ between repositories: `unsafe_crate` and `[skip_fixtures]`. Fixtures for your own rules go in `fixtures/violations/<rule>/`, and your own commands in `xtask/src/main.rs`, beside a flattened `gates::Command`.

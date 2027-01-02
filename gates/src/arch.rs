@@ -31,6 +31,9 @@ pub(crate) fn load(root: &Path) -> Result<Config> {
 pub(crate) struct Kind {
     #[serde(default)]
     pub(crate) layers: Vec<String>,
+    /// Layers of other services it may depend on.
+    #[serde(default)]
+    pub(crate) foreign: Vec<String>,
     #[serde(default)]
     pub(crate) platform: Vec<String>,
     pub(crate) allow: Option<Vec<String>>,
@@ -45,7 +48,7 @@ pub(crate) fn check(config: &Config, crates: &[Crate]) -> Vec<Finding> {
     for c in crates {
         let Some((kind_name, kind)) = kind_of(config, c) else {
             let message = "a crate lives in services/<service>/<layer> (layers: see architecture.toml), \
-                           platform/<name>, or a tool (xtask, gates)"
+                           platform/<name>, apps/<name>, or a tool (xtask, gates)"
                 .to_owned();
             findings.push(Finding {
                 path: c.rel.clone(),
@@ -79,10 +82,11 @@ pub(crate) fn check(config: &Config, crates: &[Crate]) -> Vec<Finding> {
 
 fn kind_of<'a>(config: &'a Config, c: &Crate) -> Option<(&'a str, &'a Kind)> {
     let name = match c.location() {
-        // "platform" and "tool" are kinds of place, not layers a service can have.
-        Location::Layer { layer, .. } if layer == "platform" || layer == "tool" => return None,
+        // These are kinds of place, not layers a service can have.
+        Location::Layer { layer, .. } if matches!(layer.as_str(), "platform" | "app" | "tool") => return None,
         Location::Layer { layer, .. } => layer,
         Location::Platform => "platform".to_owned(),
+        Location::App => "app".to_owned(),
         Location::Tool => "tool".to_owned(),
         Location::Unknown => return None,
     };
@@ -94,10 +98,24 @@ fn internal_edge(c: &Crate, kind_name: &str, kind: &Kind, target: &Crate) -> Opt
     match (c.location(), target.location()) {
         (Location::Tool, Location::Tool) => None,
         (_, Location::Tool) => Some(("arch-tool", format!("{edge}: only xtask depends on the tool"))),
-        (Location::Layer { service: from, .. }, Location::Layer { service: to, .. }) if from != to => Some((
-            "arch-cross-service",
-            format!("{edge}: a service never depends on another service; share through platform or a contract"),
-        )),
+        (_, Location::App) => Some(("arch-app", format!("{edge}: nothing depends on a program"))),
+        (Location::Layer { service: from, .. }, Location::Layer { service: to, layer }) if from != to => {
+            (!kind.foreign.contains(&layer)).then(|| {
+                (
+                    "arch-cross-service",
+                    format!(
+                        "{edge}: {kind_name} may depend only on [{}] of another service",
+                        kind.foreign.join(", ")
+                    ),
+                )
+            })
+        }
+        (Location::App, Location::Layer { layer, .. }) => (!kind.foreign.contains(&layer)).then(|| {
+            (
+                "arch-layer",
+                format!("{edge}: a program may depend only on [{}]", kind.foreign.join(", ")),
+            )
+        }),
         (Location::Layer { .. }, Location::Layer { layer, .. }) if !kind.layers.contains(&layer) => Some((
             "arch-layer",
             format!(

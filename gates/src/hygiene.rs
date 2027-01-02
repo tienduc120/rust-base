@@ -26,7 +26,7 @@ const BUILD_FLAGS: [&str; 3] = ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC_W
 pub(crate) fn check_crate(c: &Crate, files: &[(String, String)]) -> Vec<Finding> {
     let layer = match c.location() {
         Location::Layer { layer, .. } => Some(layer),
-        Location::Platform | Location::Tool | Location::Unknown => None,
+        Location::Platform | Location::App | Location::Tool | Location::Unknown => None,
     };
     let mut v = Hygiene {
         layer,
